@@ -18,10 +18,15 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
 - Releases: git tags + GitHub releases v1.1 to v2.1 (v2.1 = Latest); Hugging Face
   `Davi876598/token-manager-router-model` has folders and tags for every version; PyPI
   `toben` 2.1.0 via trusted publishing (`.github/workflows/publish.yml`, environment `pypi`).
+- `site/`: toben.dev, a static site (Vercel project `toben`, root `site/`). `python site/build.py`
+  writes `site/public/` (gitignored; Vercel runs the build). Look from the claude.ai design
+  artifact "Token Manager waitlist page" (Site B); copy follows the README, not the design's
+  pre-launch waitlist text (no waitlist, login or Codex/OpenCode: none of those exist).
 - Tests: 15 pytest (slow ones compare with the MVP), 2 mod tests, ruff clean, CI green.
 
 ## In progress
-- Nothing. Repo made public 2026-12-17.
+- toben.dev is live (production deployed from branch `claude/upbeat-meitner-ylxeei`). Vercel
+  builds production from `main`, so merge this branch for later site edits to go live on push.
 
 ## Decisions / gotchas
 - Release: bump version in `pyproject.toml`, `src/toben/__init__.py`,
