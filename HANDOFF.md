@@ -47,7 +47,8 @@ Package and ship toben v1: a Claude Code mod that shows a card above the prompt 
 
 ## In progress
 - v1 works on David's machine. Model now comes from David's existing HF repo `Davi876598/token-manager-router-model`, pinned to commit `42563c7c97d4...` with SHA-256s in `src/toben/weights.py` (verified: fresh download routes the same as the MVP; 15 tests pass). `tier_lr.json` ships in the package (the HF `tier_lr.joblib` is a pickle, never loaded). Model folder is now `~/.toben/models/42563c7c97d4`; the old `~/.toben/models/main` (safetensors copy) is unused and can be deleted.
-- Next (each needs David's OK, they publish): create the GitHub repo (private first?); publish to PyPI. Before going public: remove local paths from this file.
+- GitHub: private repo https://github.com/davistrash425-source/toben (created 2026-12-17, main pushed, CI green).
+- Next (needs David's OK, it publishes): PyPI; making the repo public. Before going public: remove local paths from this file.
 - When the model is retrained: push to HF, then update REVISION + SHA256 in weights.py and copy the new tier_lr.json (training/export_weights.py makes it) into src/toben/.
 
 ## Decisions / gotchas
