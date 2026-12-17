@@ -25,7 +25,8 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
 - Tests: 15 pytest (slow ones compare with the MVP), 2 mod tests, ruff clean, CI green.
 
 ## In progress
-- toben.dev deploy (see `site/`).
+- toben.dev is live (production deployed from branch `claude/upbeat-meitner-ylxeei`). Vercel
+  builds production from `main`, so merge this branch for later site edits to go live on push.
 
 ## Decisions / gotchas
 - Release: bump version in `pyproject.toml`, `src/toben/__init__.py`,
