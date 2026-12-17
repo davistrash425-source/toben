@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toben"
+version = "0.1.0"
+description = "Pick the cheapest Claude model that can do the job. Runs locally."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "David" }]
+keywords = ["claude", "claude-code", "llm", "router", "tokens"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.45",
+    "tokenizers>=0.20",
+    "safetensors>=0.4",
+    "huggingface_hub>=0.25",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+toben = "toben.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/davistrash425-source/toben"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toben"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/toben", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs the real model weights (downloads ~285 MB once)"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]

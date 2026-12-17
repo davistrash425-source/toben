@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Model weights: hosted on the Hugging Face Hub, never in git
+*.safetensors
+*.pt
+*.joblib
+
+# Secrets and local tooling
+.env
+.env.*
+.claude/settings.local.json
+mod/.claude-plugin/types/

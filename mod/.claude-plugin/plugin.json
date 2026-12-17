@@ -1,0 +1,15 @@
+{
+  "name": "toben",
+  "version": "0.1.0",
+  "description": "A Route card above the prompt box: picks the cheapest model that can do the job and switches to it. Runs locally.",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "userConfig": {
+    "command": {
+      "type": "string",
+      "title": "toben command",
+      "description": "The toben executable (from `pip install toben`). A full path works too.",
+      "default": "toben"
+    }
+  }
+}
