@@ -47,7 +47,7 @@ Package and ship toben v1: a Claude Code mod that shows a card above the prompt 
 
 ## In progress
 - 2026-12-17: history published. `history/` holds v1.1-v2.1 (code snapshots from the capstone repo, VERSION.md each, README road, DATA.md, data/labels.jsonl = 2,456 non-private rows, docs/). Commits are one per version with git tags v1.1..v2.1 (pushed). GitHub releases v1.1-v1.7 exist (joblib attached). HF `Davi876598/token-manager-router-model`: folders v1.1/..v1.7/ + model card (commit 2f25a32), tags v1.1-v1.7 (that commit) and v2.1 (42563c7, what toben pins). Package + mod version 2.1.0.
-- NEXT: PyPI. `.github/workflows/publish.yml` publishes on a non-v1 GitHub release via trusted publishing (environment `pypi`). Waiting for David to log in at pypi.org; then add a pending publisher: project `toben`, owner `davistrash425-source`, repo `toben`, workflow `publish.yml`, environment `pypi`. Then `gh release create v2.1 --latest` (triggers publish), check https://pypi.org/project/toben/.
+- PyPI: toben 2.1.0 published 2026-12-17 (https://pypi.org/project/toben/) via trusted publishing (pending publisher on David's PyPI account; workflow publish.yml, environment pypi). GitHub release v2.1 is Latest. Verified: fresh `pip install toben==2.1.0` routes correctly. To release later: bump version in pyproject.toml, src/toben/__init__.py, mod plugin.json; tag + `gh release create vX.Y`.
 - After that: David reviews the private repo, then make it public on his yes (`gh repo edit --visibility public --accept-visibility-change-consequences`). Until public, the GitHub marketplace install line in README won't work for others.
 - Never publish: capstone data/raw (David's real messages), share/, the third-party PDFs.
 
