@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "toben"
-version = "0.1.0"
+version = "2.1.0"
 description = "Pick the cheapest Claude model that can do the job. Runs locally."
 readme = "README.md"
 license = "MIT"
@@ -48,3 +48,4 @@ markers = ["slow: needs the real model weights (downloads ~285 MB once)"]
 [tool.ruff]
 line-length = 100
 src = ["src"]
+extend-exclude = ["history"]  # old versions, kept as they were

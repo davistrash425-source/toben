@@ -1,6 +1,6 @@
 {
   "name": "toben",
-  "version": "0.1.0",
+  "version": "2.1.0",
   "description": "A Route card above the prompt box: picks the cheapest model that can do the job and switches to it. Runs locally.",
   "types": "./types/index.d.ts",
   "license": "MIT",

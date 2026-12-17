@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Manager · slides</title>
+<style>
+  :root { --bg: #141413; --panel: #1c1b19; --line: #33312d; --text: #ecebe6; --muted: #9b988f;
+          --accent: #d97a4e; --accent-2: #e8a37f; --t1: #6fbf8e; --t2: #6aa6e0; --t3: #c59be8; --t4: #e58a6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font: 20px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  .slide { position: absolute; inset: 0; padding: 7vh 8vw; display: none; flex-direction: column; justify-content: center; }
+  .slide.on { display: flex; animation: in .25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(34px, 5vw, 60px); line-height: 1.1; margin: 0 0 18px; font-weight: 650; }
+  h2 { font-size: clamp(26px, 3.4vw, 40px); margin: 0 0 26px; font-weight: 620; }
+  .kicker { color: var(--accent-2); text-transform: uppercase; letter-spacing: .12em; font-size: 15px; margin-bottom: 12px; }
+  .sub { color: var(--muted); font-size: clamp(18px, 2vw, 24px); max-width: 900px; }
+  ul { margin: 0; padding-left: 1.1em; } li { margin: 10px 0; } li b { color: var(--accent-2); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 21px; } .card p { margin: 0; color: var(--muted); font-size: 17px; }
+  .card.hl { border-color: var(--accent); }
+  .flow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 18px; }
+  .flow .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; text-align: center; }
+  .flow .box small { display: block; color: var(--muted); font-size: 14px; }
+  .flow .arr { color: var(--muted); font-size: 24px; }
+  .big { font-size: clamp(40px, 6vw, 72px); font-weight: 700; line-height: 1; }
+  .stat .lbl { color: var(--muted); font-size: 16px; margin-top: 6px; }
+  .bars { display: flex; align-items: flex-end; gap: 22px; height: 220px; margin-top: 10px; }
+  .bars div { width: 90px; background: var(--accent); border-radius: 10px 10px 0 0; position: relative; }
+  .bars span { position: absolute; top: -30px; width: 100%; text-align: center; font-weight: 600; }
+  .bars em { position: absolute; bottom: -30px; width: 100%; text-align: center; color: var(--muted); font-style: normal; font-size: 16px; }
+  .nav { position: fixed; bottom: 18px; right: 24px; color: var(--muted); font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .nav button { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 34px; height: 30px; cursor: pointer; }
+  a { color: var(--accent-2); }
+  .tier { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #ffffff10; font-weight: 600; }
+
+  .two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 48px; align-items: start; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 36px; align-items: start; }
+  h4 { margin: 0 0 14px; font-size: 17px; font-weight: 600; color: var(--muted); }
+  .note { color: var(--muted); font-size: 17px; margin: 16px 0 0; } .note b { color: var(--accent-2); }
+  .lbl { color: var(--muted); font-size: 16px; margin-top: 4px; }
+  .ladder { display: flex; align-items: flex-end; gap: 18px; height: 190px; }
+  .ladder div { width: 120px; height: var(--h); background: var(--c); border-radius: 12px 12px 0 0; color: #141413; font-weight: 700; padding: 10px; font-size: 18px; }
+  .ladder small { display: block; font-weight: 500; opacity: .7; font-size: 13px; }
+  .hbars .row { display: grid; grid-template-columns: 120px minmax(60px,1fr) auto; align-items: center; gap: 10px; margin: 8px 0; font-size: 16px; }
+  .hbars .track { background: #ffffff0d; border-radius: 6px; height: 22px; overflow: hidden; }
+  .hbars .fill { height: 100%; border-radius: 6px; }
+  .hbars .v { color: var(--text); font-variant-numeric: tabular-nums; }
+  .vbars { display: flex; gap: 40px; align-items: flex-end; height: 230px; margin-top: 34px; }
+  .vbars > div { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .vbars .col { width: 120px; border-radius: 10px 10px 0 0; position: relative; }
+  .vbars span { position: absolute; top: -30px; width: 100%; text-align: center; font-weight: 650; }
+  .vbars em { font-style: normal; color: var(--muted); font-size: 15px; text-align: center; margin-top: 8px; }
+  .pipe { display: flex; align-items: stretch; gap: 10px; }
+  .stage { flex: 1 1 0; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+  .ph { font-weight: 600; font-size: 17px; margin-bottom: 12px; } .ph small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+  .arrow { align-self: center; color: var(--muted); font-size: 26px; }
+  .msgbox { background: #ffffff0a; border-radius: 10px; padding: 12px; font-size: 16px; font-style: italic; }
+  .cap { color: var(--muted); font-size: 13px; margin-top: auto; padding-top: 8px; }
+  .mini .row { display: grid; grid-template-columns: 92px minmax(40px,1fr); gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; color: var(--muted); }
+  .mini .track { background: #ffffff0d; height: 9px; border-radius: 4px; overflow: hidden; } .mini .fill { height: 100%; border-radius: 4px; }
+  .result { margin: auto 0; text-align: center; font-size: 40px; font-weight: 700; } .result small { display: block; font-size: 15px; color: var(--muted); font-weight: 400; }
+  .miss { margin-top: 26px; display: grid; gap: 10px; }
+  .miss div { display: flex; gap: 10px; align-items: center; } .miss em { font-style: normal; font-weight: 600; margin-left: 8px; }
+  .pill { background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-size: 16px; }
+  .steps { margin: 12px 0 0; padding-left: 1.2em; } .steps li { margin: 8px 0; } .steps b { color: var(--accent-2); }
+  .next { display: grid; gap: 12px; }
+  .next div { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; }
+  .next b { display: block; } .next span { color: var(--muted); font-size: 16px; }
+  svg text { fill: var(--muted); font: 13px ui-sans-serif, system-ui, sans-serif; }
+
+  .rstats { display: flex; gap: 22px; margin-top: 14px; } .rstats b { display: block; font-size: 28px; } .rstats span { color: var(--muted); font-size: 14px; }
+  .kb { display: flex; align-items: center; gap: 10px; margin: 3px 0; } .kb > div { height: 18px; border-radius: 5px; } .kb span { font-size: 15px; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+  .links { margin-top: 22px; display: grid; gap: 10px; } .links a { display: block; font-size: 15px; text-decoration: none; background: #ffffff08; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; word-break: break-all; } .links span { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide">
+  <div class="kicker">Token Manager · capstone</div>
+  <h1>A model router that picks<br>the <span style="color:var(--accent-2)">cheapest model that can do the job</span></h1>
+  <div class="sub">Reads a coding request, scores it on 11 rubric fields and chooses Haiku, Sonnet, Opus or Fable, with a confidence score and the reasons behind it.</div>
+  <div class="ladder" style="margin-top:44px">
+    <div style="--c:var(--t1);--h:22%">Haiku<small>tier 1</small></div>
+    <div style="--c:var(--t2);--h:44%">Sonnet<small>tier 2</small></div>
+    <div style="--c:var(--t3);--h:68%">Opus<small>tier 3</small></div>
+    <div style="--c:var(--t4);--h:92%">Fable<small>tier 4</small></div>
+  </div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <h2>The problem: people pay for more model than they need</h2>
+  <div class="two">
+    <div>
+      <h4>Input price per 1M tokens</h4>
+      <div class="hbars" id="priceBars"></div>
+      <p class="note">Fable costs <b>80×</b> Haiku per token. A typo fix doesn't need it.</p>
+    </div>
+    <div>
+      <h4>Our 2,709 labelled requests, if every one ran on…</h4>
+      <div class="vbars">
+        <div><div class="col" style="height:100%;background:var(--t3)"><span>$4.00</span></div><em>Opus for everything<br>(a common default)</em></div>
+        <div><div class="col" style="height:75%;background:var(--accent)"><span>$2.99</span></div><em>the tier each one<br>actually needs</em></div>
+      </div>
+      <p class="note"><b>~25% less</b> on average input price per 1M tokens (assumes the same tokens per task), and the 18% of requests that really need Fable get it.<br>
+      29% of requests only need Haiku, 30% only need Sonnet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Three parts -->
+<section class="slide">
+  <h2>Three parts</h2>
+  <div class="grid">
+    <div class="card hl"><h3>1 · Model router</h3><p>Reads the first message and picks the model tier, with a confidence score. <b style="color:var(--accent-2)">This MVP.</b></p></div>
+    <div class="card"><h3>2 · Session monitor</h3><p>On every message: stay, switch with context, or start clean.</p></div>
+    <div class="card"><h3>3 · Orchestrator</h3><p>Plans parallel work and routes each subagent through the router.</p></div>
+  </div>
+</section>
+
+<!-- 4a · Pipeline -->
+<section class="slide">
+  <h2>How the router decides</h2>
+  <div class="pipe">
+    <div class="stage">
+      <div class="ph">1 · Message</div>
+      <div class="msgbox">"the checkout page randomly logs users out, find out why and fix it"</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <div class="ph">2 · Encoder<small>DeBERTa-v3-small, fine-tuned</small></div>
+      <div class="mini" id="exFields"></div>
+      <div class="cap">11 rubric scores, 1–5</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <div class="ph">3 · Ordinal regression</div>
+      <div class="mini" id="exTiers"></div>
+      <div class="cap">probability of each tier</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <div class="ph">4 · Safety rule</div>
+      <div class="result"><span style="color:var(--t3)">Opus</span><small>93% confident</small></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:30px">The 11 scores make every choice <b>explainable</b>: you can see why a task got its tier.</p>
+</section>
+
+<!-- 4b · Threshold -->
+<section class="slide">
+  <h2>The safety rule: when in doubt, go one tier up</h2>
+  <p class="note" style="margin:0 0 22px;max-width:1100px">The curve is how likely the router thinks each tier is; the area inside each band is that tier's probability.
+    The dashed line is placed so <b>40% of the area is to its right</b>. Whichever tier it lands in is the pick, so there is at most a 40% chance the task needs something stronger.</p>
+  <div class="two">
+    <div>
+      <h4>A · The threshold agrees with the most likely tier</h4>
+      <div id="curveA"></div>
+    </div>
+    <div>
+      <h4>B · The threshold escalates one tier</h4>
+      <div id="curveB"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Data -->
+<section class="slide">
+  <h2>The data</h2>
+  <div class="flow" style="margin-bottom:34px">
+    <div class="box">Coding request</div><span class="arr">→</span>
+    <div class="box">Teacher: Claude Opus<small>written rubric, Batch API</small></div><span class="arr">→</span>
+    <div class="box">11 field scores + tier<small>the labels</small></div><span class="arr">→</span>
+    <div class="box">Train the encoder<small>to copy the teacher</small></div>
+  </div>
+  <div class="two">
+    <div><h4>Where the 2,735 messages come from</h4><div id="donut"></div></div>
+    <div>
+      <h4>How they are split</h4>
+      <div id="splitStack"></div>
+      <p class="note">Grouped split: versions of the same task always stay in one split, so the test can't contain near-copies of training messages.</p>
+      <p class="note">Labels checked: Opus and Fable as teachers agree at weighted κ 0.90–1.00.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6a · Kappa -->
+<section class="slide">
+  <h2>How we score it: kappa (κ), agreement beyond luck</h2>
+  <div class="two">
+    <div>
+      <h4>Example field: "investigation" (63% of messages score 1)</h4>
+      <div id="kappaCmp"></div>
+      <p class="note">A guesser that always says "1" agrees with the teacher <b>63%</b> of the time without reading anything. Plain agreement can't tell it apart from the real model; κ can.</p>
+    </div>
+    <div>
+      <h4>κ removes the agreement you'd get by luck</h4>
+      <div id="kappaBar"></div>
+      <ul style="margin-top:20px;font-size:18px">
+        <li><b>κ = 0</b>: no better than guessing. <b>κ = 1</b>: perfect.</li>
+        <li><b>Weighted:</b> off by one counts as a small miss, off by three as a big one.</li>
+        <li>Our router, all 11 fields: agreement 69%, <b>κ 0.76</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6b · Training -->
+<section class="slide">
+  <h2>Training the encoder</h2>
+  <div class="two">
+    <div>
+      <h4>Mean weighted κ vs the teacher (validation), per epoch</h4>
+      <div id="epochs"></div>
+      <p class="note">Still rising after epoch 3, so more training should help. ~20 min per epoch on a laptop CPU.</p>
+    </div>
+    <div>
+      <h4>Per field after epoch 3</h4>
+      <div class="hbars" id="fieldK"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Results -->
+<section class="slide">
+  <h2>Results on held-out messages</h2>
+  <div class="three">
+    <div>
+      <h4>Chosen tier vs teacher's tier</h4>
+      <div id="cm"></div>
+      <div class="rstats"><div><b>78%</b><span>exact tier</span></div><div><b style="color:var(--t4)">11.7%</b><span>too weak (under)</span></div><div><b style="color:var(--t2)">10.7%</b><span>too strong (over)</span></div></div><p class="note">Only <b>1.2%</b> are off by two tiers or more.</p>
+    </div>
+    <div>
+      <h4>Speed</h4>
+      <div class="big">~59 ms</div><div class="lbl">per message on a laptop CPU, no GPU</div>
+      <div class="big" style="margin-top:26px">141M</div><div class="lbl">parameters (small enough to run anywhere)</div>
+    </div>
+    <div>
+      <h4>Size on disk</h4>
+      <div class="hbars" id="sizeBars"></div>
+      <p class="note">Saved in half precision (fp16): half the size, scores change by less than 0.002. 8-bit was tried and rejected: it changed the scores too much. Runs in about 1 GB of RAM.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Demo + next -->
+<section class="slide">
+  <h2>Demo & what's next</h2>
+  <div class="two">
+    <div class="card hl">
+      <h3>Live demo: ultraRoute</h3>
+      <ol class="steps">
+        <li>Pick <b>ultraRoute</b> in the model menu</li>
+        <li>Type a task and press <b>Route</b></li>
+        <li>The model is set; expand the card for the 11 scores</li>
+      </ol>
+      <p style="margin:18px 0 0"><a href="/" style="font-size:22px">Open the demo →</a></p>
+      <div class="links">
+        <a href="https://github.com/davistrash425-source/capstone-token-manager" target="_blank"><span>Code</span>github.com/davistrash425-source/capstone-token-manager</a>
+        <a href="https://huggingface.co/Davi876598/token-manager-router-model" target="_blank"><span>Trained model</span>huggingface.co/Davi876598/token-manager-router-model</a>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Next</h3>
+      <div class="next">
+        <div><b>Better router</b><span>train longer; fit the tier model on the encoder's own scores (closer to the 92% ceiling)</span></div>
+        <div><b>Integrations</b><span>Claude Code, Codex, OpenCode</span></div>
+        <div><b>Session monitor</b><span>stay, switch with context, or start clean</span></div>
+        <div><b>Orchestrator</b><span>parallel subagents, each routed</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="nav"><button id="fs" title="Full screen (F)" style="width:auto;padding:0 10px">⛶ Full screen</button><button id="prev">‹</button><span id="count"></span><button id="next">›</button></div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = Math.max(0, Math.min(slides.length - 1, parseInt(location.hash.slice(1) || "1") - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    document.getElementById("count").textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+  });
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  document.getElementById("fs").onclick = toggleFs;
+  document.addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") toggleFs(); });
+  document.addEventListener("fullscreenchange", () => {
+    document.getElementById("fs").textContent = document.fullscreenElement ? "Exit full screen" : "⛶ Full screen";
+  });
+  document.getElementById("next").onclick = () => show(i + 1);
+  document.getElementById("prev").onclick = () => show(i - 1);
+
+  // ---- charts (numbers from build/option-8 val set and training logs) ----
+  const T = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)"];
+  const $ = id => document.getElementById(id);
+  function hbars(id, items, max, fmt = v => v) {
+    $(id).innerHTML = items.map(([n, v, c]) => `<div class="row"><span>${n}</span><div class="track"><div class="fill" style="width:${v / max * 100}%;background:${c || "var(--accent)"}"></div></div><span class="v">${fmt(v)}</span></div>`).join("");
+  }
+  function mini(id, items, max, color) {
+    $(id).innerHTML = items.map(([n, v, c]) => `<div class="row"><span>${n}</span><div class="track"><div class="fill" style="width:${v / max * 100}%;background:${c || color}"></div></div></div>`).join("");
+  }
+  hbars("priceBars", [["Haiku", 0.10, T[0]], ["Sonnet", 2, T[1]], ["Opus", 4, T[2]], ["Fable", 8, T[3]]], 8, v => "$" + v.toFixed(2));
+
+  const FIELDS = [["Scope", 2.29], ["Ambiguity", 2.33], ["Investigation", 2.54], ["Reasoning", 2.84], ["Planning", 2.53], ["Context", 3.00], ["Expertise", 2.49], ["Risk", 2.62], ["Hard to verify", 3.17], ["Scale", 1.30], ["Difficulty", 3.13]];  // real router output for the example
+  mini("exFields", FIELDS, 5, "var(--accent-2)");
+  mini("exTiers", [["Haiku", .0001, T[0]], ["Sonnet", .067, T[1]], ["Opus", .931, T[2]], ["Fable", .002, T[3]]], 1);
+
+  // bell curves with tier bands and the 40% line
+  function curve(id, mu, sd, note) {
+    const W = 560, H = 250, L = 10, R = 10, Tp = 34, B = 58, xmin = 0, xmax = 4, N = 400;
+    const xs = [...Array(N + 1)].map((_, k) => xmin + k * (xmax - xmin) / N);
+    const ys = xs.map(x => Math.exp(-0.5 * ((x - mu) / sd) ** 2));
+    const area = ys.reduce((a, b) => a + b, 0), cdf = []; let c = 0; ys.forEach(y => { c += y; cdf.push(c / area); });
+    const probs = [0, 1, 2, 3].map(t => xs.reduce((a, x, k) => a + (x >= t && (x < t + 1 || (t == 3 && x <= 4)) ? ys[k] : 0), 0) / area);
+    const q = xs[cdf.findIndex(v => v >= 0.6)];           // 40% of area to the right
+    const pick = Math.min(4, Math.floor(q) + 1), most = probs.indexOf(Math.max(...probs)) + 1;
+    const ymax = Math.max(...ys), sx = x => L + (x - xmin) / (xmax - xmin) * (W - L - R), sy = y => H - B - y / ymax * (H - B - Tp);
+    const names = ["Haiku", "Sonnet", "Opus", "Fable"];
+    let g = "";
+    for (let t = 0; t < 4; t++) {
+      const pts = xs.map((x, k) => [x, ys[k]]).filter(([x]) => x >= t && x <= t + 1);
+      g += `<path d="M${sx(t)},${sy(0)} ${pts.map(([x, y]) => `L${sx(x)},${sy(y)}`).join(" ")} L${sx(t + 1)},${sy(0)}Z" fill="${T[t]}" opacity="${t + 1 === pick ? .75 : .28}"/>`;
+      g += `<text x="${sx(t + .5)}" y="${H - B + 22}" text-anchor="middle" style="fill:${T[t]};font-weight:600;font-size:15px">${names[t]}</text>`;
+      g += `<text x="${sx(t + .5)}" y="${H - B + 42}" text-anchor="middle" style="fill:var(--text);font-size:15px">${Math.round(probs[t] * 100)}%</text>`;
+      if (t) g += `<line x1="${sx(t)}" x2="${sx(t)}" y1="${Tp - 6}" y2="${sy(0)}" stroke="#ffffff40"/>`;
+    }
+    g += `<path d="M${xs.map((x, k) => `${sx(x)},${sy(ys[k])}`).join(" L")}" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${sy(0)}" y2="${sy(0)}" stroke="#ffffff30"/>`;
+    g += `<line x1="${sx(q)}" x2="${sx(q)}" y1="${Tp - 22}" y2="${sy(0)}" stroke="var(--accent-2)" stroke-width="3" stroke-dasharray="6 5"/>`;
+    g += `<text x="${sx(q) + 8}" y="${Tp - 10}" style="fill:var(--accent-2);font-size:15px;font-weight:600">40% of area →</text>`;
+    const verdict = pick === most
+      ? `Most likely is <b style="color:${T[most - 1]}">${names[most - 1]}</b> and the line lands in it too → <b style="color:${T[pick - 1]}">${names[pick - 1]}</b>.`
+      : `Most likely is <b style="color:${T[most - 1]}">${names[most - 1]}</b>, but ${Math.round((1 - cdf[xs.findIndex(x => x >= most)]) * 100)}% of the area says it needs more than ${names[most - 1]} (over 40%), so it escalates → <b style="color:${T[pick - 1]}">${names[pick - 1]}</b>.`;
+    $(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><p class="note" style="margin-top:4px">${verdict}</p>`;
+  }
+  curve("curveA", 2.5, 0.5);
+  curve("curveB", 1.85, 0.8);
+
+  // data donut
+  (function () {
+    const D = [["Public: LMArena", 472, "var(--t2)"], ["Public: DevGPT", 495, "var(--t3)"], ["My Claude Code history", 309, "var(--accent)"], ["Synthetic", 1459, "#5b5a55"]];
+    const tot = D.reduce((a, d) => a + d[1], 0), r = 70, C = 2 * Math.PI * r;
+    let off = 0, arcs = "";
+    for (const [, v, c] of D) { const len = v / tot * C; arcs += `<circle r="${r}" cx="90" cy="90" fill="none" stroke="${c}" stroke-width="34" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`; off += len; }
+    $("donut").innerHTML = `<div style="display:flex;gap:18px;align-items:center"><svg viewBox="0 0 180 180" width="170">${arcs}<text x="90" y="88" text-anchor="middle" style="fill:var(--text);font-size:26px;font-weight:700">${tot.toLocaleString()}</text><text x="90" y="108" text-anchor="middle">messages</text></svg>` +
+      `<div style="font-size:15px">${D.map(([n, v, c]) => `<div style="margin:6px 0"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${c};margin-right:7px"></span>${n} <span style="color:var(--muted)">${v}</span></div>`).join("")}</div></div>`;
+  })();
+  // split stack + tier mix per split
+  (function () {
+    const S = [["Train", 1891, "var(--accent)", "the model learns from these"], ["Validation", 423, "var(--accent-2)", "pick the best epoch and the threshold"], ["Test", 421, "#5b5a55", "kept aside for the final score"]];
+    const tot = S.reduce((a, d) => a + d[1], 0);
+    $("splitStack").innerHTML = `<div style="display:flex;height:56px;border-radius:10px;overflow:hidden">` +
+      S.map(([n, v, c]) => `<div style="flex:${v};background:${c};color:#141413;padding:6px 10px;font-weight:700;line-height:1.15">${n}<br><span style="font-weight:500;font-size:14px">${Math.round(v / tot * 100)}% · ${v}</span></div>`).join("") + `</div>` +
+      `<div style="margin-top:14px;font-size:16px">${S.map(([n, , c, d]) => `<div style="margin:6px 0"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${c};margin-right:8px"></span><b>${n}</b> <span style="color:var(--muted)">${d}</span></div>`).join("")}</div>`;
+  })();
+
+  // kappa: agreement vs kappa for three "raters" on the investigation field (val set)
+  (function () {
+    const A = [["Random guess (1–5)", .20, .02], ["Always says \"1\"", .63, 0], ["Our encoder", .66, .47]];
+    $("kappaCmp").innerHTML = `<div style="display:flex;gap:16px;font-size:14px;color:var(--muted);margin-bottom:8px"><span><span class="sw" style="background:#7d7a72"></span>plain agreement</span><span><span class="sw" style="background:var(--accent)"></span>kappa</span></div>` +
+      A.map(([n, acc, k]) => `<div style="margin:14px 0"><div style="font-size:16px;margin-bottom:5px">${n}</div>` +
+        `<div class="kb"><div style="width:${acc * 100}%;background:#7d7a72"></div><span>${Math.round(acc * 100)}%</span></div>` +
+        `<div class="kb"><div style="width:${Math.max(k * 100, .6)}%;background:var(--accent)"></div><span>κ ${k.toFixed(2)}</span></div></div>`).join("");
+    // real weighted numbers, encoder on investigation (val): agreement 0.928, luck 0.864, kappa 0.472
+    const obs = .928, luck = .864;
+    $("kappaBar").innerHTML = `<div style="font-size:15px;color:var(--muted);margin-bottom:6px">Our encoder on "investigation", with partial credit for near misses</div>` +
+      `<div style="display:flex;height:50px;border-radius:10px;overflow:hidden;font-size:14px;font-weight:600;color:#141413">` +
+      `<div style="flex:${luck};background:#7d7a72;padding:6px 8px">luck alone: ${Math.round(luck * 1000) / 10}%</div>` +
+      `<div style="flex:${obs - luck};background:var(--accent)"></div>` +
+      `<div style="flex:${1 - obs};background:#ffffff14"></div></div>` +
+      `<div style="font-size:15px;color:var(--muted);margin-top:8px"><span class="sw" style="background:var(--accent)"></span>model's real gain: ${Math.round((obs - luck) * 1000) / 10} points of the ${Math.round((1 - luck) * 1000) / 10} left above luck</div>` +
+      `<div style="font-size:21px;margin-top:16px">κ = <span style="color:var(--accent-2)">(92.8 − 86.4)</span> / <span style="color:var(--muted)">(100 − 86.4)</span> = <b>0.47</b></div>`;
+  })();
+
+  // epochs line
+  (function () {
+    const E = [[0, 0], [1, .600], [2, .660], [3, .759]], W = 520, H = 280, L = 40, B = 30, sx = e => L + e / 3 * (W - L - 30), sy = v => 12 + (1 - v) * (H - 12 - B);
+    let g = "";
+    for (const v of [0, .25, .5, .75, 1]) g += `<line x1="${L}" x2="${W - 10}" y1="${sy(v)}" y2="${sy(v)}" stroke="#ffffff12"/><text x="${L - 8}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+    g += E.map(([e]) => `<text x="${sx(e)}" y="${H - 8}" text-anchor="middle">${e ? "epoch " + e : "start"}</text>`).join("");
+    g += `<polyline fill="none" stroke="var(--accent)" stroke-width="4" points="${E.map(([e, v]) => sx(e) + "," + sy(v)).join(" ")}"/>`;
+    g += `<line x1="${sx(3)}" y1="${sy(.759)}" x2="${sx(3) + 22}" y2="${sy(.82)}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="4 4"/>`;
+    g += E.map(([e, v]) => `<circle cx="${sx(e)}" cy="${sy(v)}" r="6" fill="var(--accent-2)"/><text x="${sx(e) - 10}" y="${sy(v) - 12}" style="fill:var(--text);font-weight:600" text-anchor="middle">${v.toFixed(2)}</text>`).join("");
+    $("epochs").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+  })();
+  hbars("fieldK", [["Hard to verify", .87], ["Planning", .86], ["Difficulty", .85], ["Scope", .84], ["Risk", .81], ["Expertise", .80], ["Scale", .80], ["Reasoning", .75], ["Ambiguity", .65], ["Context", .63], ["Investigation", .47]]
+    .map(([n, v]) => [n, v, v >= .8 ? "var(--t1)" : v >= .6 ? "var(--accent)" : "var(--t4)"]), 1, v => v.toFixed(2));
+
+  // confusion matrix
+  (function () {
+    const M = [[83, 32, 3, 0], [20, 110, 5, 0], [0, 21, 85, 5], [0, 2, 6, 47]], n = ["Haiku", "Sonnet", "Opus", "Fable"], c = 62, L = 64, Tp = 26;
+    let g = n.map((s, j) => `<text x="${L + j * c + c / 2}" y="16" text-anchor="middle">${s}</text>`).join("");
+    M.forEach((row, i) => {
+      const tot = row.reduce((a, b) => a + b, 0);
+      g += `<text x="${L - 8}" y="${Tp + i * c + c / 2 + 4}" text-anchor="end">${n[i]}</text>`;
+      row.forEach((v, j) => {
+        const f = v / tot, col = i === j ? "106,191,142" : "229,138,107";
+        g += `<rect x="${L + j * c + 2}" y="${Tp + i * c + 2}" width="${c - 4}" height="${c - 4}" rx="6" fill="rgba(${col},${.08 + f * .9})"/><text x="${L + j * c + c / 2}" y="${Tp + i * c + c / 2 + 5}" text-anchor="middle" style="fill:var(--text);font-size:15px;font-weight:600">${v || ""}</text>`;
+      });
+    });
+    $("cm").innerHTML = `<svg viewBox="0 0 ${L + 4 * c + 4} ${Tp + 4 * c + 22}" width="100%">${g}<text x="${L + 2 * c}" y="${Tp + 4 * c + 18}" text-anchor="middle">router's choice → · rows: teacher</text></svg>`;
+  })();
+  hbars("sizeBars", [["fp32", 565, "#5b5a55"], ["fp16 (app)", 283, "var(--t1)"]], 565, v => v + " MB");
+  show(i);
+</script>
+</body>
+</html>

@@ -65,6 +65,13 @@ prompt -> DeBERTa-v3-small encoder -> 11 scores (scope, risk, difficulty, ...)
 
 On the validation set: tier accuracy 0.776, under-routing 11.7 %, over-routing 10.7 %. English only, trained on coding prompts.
 
+## The road
+
+toben is version 2.1. Every earlier version of the router, from the first draft (v1.1) to
+the last one built on NVIDIA's classifier (v1.7), is in [history/](history/README.md) with its
+code, scripts, results and a short write-up, and [history/DATA.md](history/DATA.md) explains
+the dataset. Each version's model is on Hugging Face under its own tag.
+
 ## Privacy
 
 - Routing runs locally. toben sends nothing anywhere.
@@ -77,7 +84,13 @@ uv venv && uv pip install -e ".[dev]"
 pytest              # fast tests; slow ones run once the model is downloaded
 ```
 
-Layout: `src/toben/` (router + CLI), `mod/` (Claude Code mod), `training/` (export scripts), `tests/`.
+Layout: `src/toben/` (router + CLI), `mod/` (Claude Code mod), `training/` (export scripts), `tests/`, `history/` (every earlier version).
+
+## Credits
+
+The training data includes first prompts from the LMArena Arena Human Preference 140k
+dataset and from DevGPT (Xiao, Treude, Hata and Matsumoto, MSR 2024), both CC-BY-4.0. See
+[history/DATA.md](history/DATA.md).
 
 ## License
 

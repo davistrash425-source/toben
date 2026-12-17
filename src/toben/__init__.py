@@ -2,5 +2,5 @@
 
 from toben.router import Router, RouteResult
 
-__version__ = "0.1.0"
+__version__ = "2.1.0"
 __all__ = ["RouteResult", "Router", "__version__"]
