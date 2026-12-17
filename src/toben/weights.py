@@ -1,27 +1,33 @@
 """Where the model lives on the user's computer, and downloading it the first time.
 
-The weights (~285 MB) are not in the pip package. On first use they are downloaded
-once from the Hugging Face Hub into TOBEN_HOME (default ~/.toben/models/<revision>/)
-and every route after that runs offline from that folder.
+The encoder (~285 MB) is not in the pip package. On first use it is downloaded once from
+the Hugging Face Hub, from one pinned commit, into TOBEN_HOME (default
+~/.toben/models/<revision>/), checked against known SHA-256s, and every route after that
+runs offline from that folder. The tier step's 14 numbers ship inside the package
+(tier_lr.json), so nothing downloaded is ever unpickled.
 """
 
 import hashlib
-import json
 import os
 from pathlib import Path
 
-REPO_ID = os.environ.get("TOBEN_MODEL_REPO", "Davi876598/toben")
-# Pin to a commit sha once the weights are uploaded, so a changed repo can't change the model.
-REVISION = os.environ.get("TOBEN_MODEL_REVISION", "main")
+REPO_ID = os.environ.get("TOBEN_MODEL_REPO", "Davi876598/token-manager-router-model")
+# One commit, so a later push to the repo can't change the model a user runs.
+REVISION = os.environ.get("TOBEN_MODEL_REVISION", "42563c7c97d4006e79eef978adbcdadd5ea3fce6")
 
-FILES = [
-    "manifest.json",
-    "config.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "encoder.safetensors",
-    "tier_lr.json",
-]
+# The files the router needs, with their SHA-256 at REVISION.
+SHA256 = {
+    "config.json": "933c2b7a21012802b8339759c0ea3ad6e4d4a9e3e9d5484780582b659f541385",
+    "tokenizer.json": "d3695f9463e53c746f18ac0595aa67a74db7b6468f717744fb6e4bedd4dca580",
+    "tokenizer_config.json": "9e68fa829c3d566a23e830b44bbddabc0386d1602886a9e8277ee13cb723cfd8",
+    "encoder_fp16.pt": "8a13f29bb98c7322eb8252a9bcde69cfb072e6a9031ac8f1c1f1ced48e63e62e",
+}
+FILES = list(SHA256)
+
+
+def _pinned() -> bool:
+    """True unless the user pointed toben at another repo or revision (then hashes differ)."""
+    return "TOBEN_MODEL_REPO" not in os.environ and "TOBEN_MODEL_REVISION" not in os.environ
 
 
 def toben_home() -> Path:
@@ -33,7 +39,7 @@ def model_dir() -> Path:
     local = os.environ.get("TOBEN_MODEL_DIR")
     if local:
         return Path(local)
-    return toben_home() / "models" / REVISION
+    return toben_home() / "models" / REVISION[:12]
 
 
 def is_downloaded(folder: Path | None = None) -> bool:
@@ -49,19 +55,18 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def verify(folder: Path) -> None:
-    """Check every file against manifest.json; raise if one is missing or changed."""
-    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-    for name, expected in manifest["sha256"].items():
+def verify(folder: Path, expected: dict[str, str] | None = None) -> None:
+    """Check each model file against its SHA-256; raise if one is missing or changed."""
+    for name, digest in (expected or SHA256).items():
         path = folder / name
         if not path.is_file():
             raise RuntimeError(f"model file missing: {path}")
-        if sha256(path) != expected:
+        if sha256(path) != digest:
             raise RuntimeError(f"model file is corrupt or changed: {path} (delete the folder)")
 
 
 def ensure_weights(on_progress=None) -> Path:
-    """Return the model folder, downloading the weights first if they aren't there yet."""
+    """Return the model folder, downloading the model first if it isn't there yet."""
     folder = model_dir()
     if is_downloaded(folder):
         return folder
@@ -75,5 +80,6 @@ def ensure_weights(on_progress=None) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     for name in FILES:
         hf_hub_download(REPO_ID, name, revision=REVISION, local_dir=folder)
-    verify(folder)
+    if _pinned():
+        verify(folder)
     return folder

@@ -28,7 +28,11 @@ def handle(router, request: dict) -> dict:
         if op == "ping":
             return {"id": rid, "ok": True, "result": "pong"}
         if op == "route":
-            return {"id": rid, "ok": True, "result": router.route(request.get("text", "")).to_dict()}
+            return {
+                "id": rid,
+                "ok": True,
+                "result": router.route(request.get("text", "")).to_dict(),
+            }
         return {"id": rid, "ok": False, "error": f"unknown op: {op!r}"}
     except ValueError as e:
         return {"id": rid, "ok": False, "error": str(e)}

@@ -6,7 +6,9 @@ import sys
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="toben", description="Pick the cheapest model that can do the job.")
+    parser = argparse.ArgumentParser(
+        prog="toben", description="Pick the cheapest model that can do the job."
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_route = sub.add_parser("route", help="route one message and print the tier and model")

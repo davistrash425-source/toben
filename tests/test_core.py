@@ -67,7 +67,9 @@ def test_serve_route_and_errors():
     ok = handle(router, {"id": 1, "op": "route", "text": "add a test"})
     assert ok["ok"] and ok["result"]["model"] == "sonnet" and ok["id"] == 1
     assert handle(router, {"id": 2, "op": "route", "text": "  "}) == {
-        "id": 2, "ok": False, "error": "message is empty"
+        "id": 2,
+        "ok": False,
+        "error": "message is empty",
     }
     assert handle(router, {"id": 3, "op": "ping"})["result"] == "pong"
     assert not handle(router, {"id": 4, "op": "nope"})["ok"]
@@ -76,8 +78,14 @@ def test_serve_route_and_errors():
 def test_verify_detects_changed_file(tmp_path):
     (tmp_path / "a.txt").write_text("hello", encoding="utf-8")
     good = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
-    (tmp_path / "manifest.json").write_text(json.dumps({"sha256": {"a.txt": good}}))
-    verify(tmp_path)
+    verify(tmp_path, {"a.txt": good})
     (tmp_path / "a.txt").write_text("changed", encoding="utf-8")
     with pytest.raises(RuntimeError):
-        verify(tmp_path)
+        verify(tmp_path, {"a.txt": good})
+
+
+def test_tier_numbers_ship_in_the_package():
+    from toben.router import TIER_LR
+
+    lr = json.loads(TIER_LR.read_text(encoding="utf-8"))
+    assert len(lr["coef"]) == 11 and len(lr["theta"]) == 3

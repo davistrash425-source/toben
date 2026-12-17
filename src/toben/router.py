@@ -9,6 +9,7 @@ import numpy as np
 from toben.config import load_config
 from toben.model import FIELDS
 
+TIER_LR = Path(__file__).with_name("tier_lr.json")  # the tier step's 14 numbers, shipped
 MAX_CHARS = 20_000  # longer messages are refused
 MAX_TOKENS = 256  # the encoder was trained on at most 256 tokens
 
@@ -53,10 +54,16 @@ class Router:
         self.config = config or load_config()
         self.tok = AutoTokenizer.from_pretrained(str(folder))
         self.model = MultiHeadEncoder(str(folder))
-        state = load_file(str(folder / "encoder.safetensors"))
-        self.model.load_state_dict({k: v.float() for k, v in state.items()})
+        if (folder / "encoder.safetensors").is_file():
+            state = load_file(str(folder / "encoder.safetensors"))
+        else:
+            # weights_only: PyTorch's safe loader, which reads tensors and runs no code.
+            state = torch.load(folder / "encoder_fp16.pt", map_location="cpu", weights_only=True)
+        self.model.load_state_dict(
+            {k: v.float() if v.is_floating_point() else v for k, v in state.items()}
+        )
         self.model.eval()
-        lr = json.loads((folder / "tier_lr.json").read_text(encoding="utf-8"))
+        lr = json.loads(TIER_LR.read_text(encoding="utf-8"))
         self.coef = np.array(lr["coef"], dtype=np.float64)
         self.theta = np.array(lr["theta"], dtype=np.float64)
         self.threshold = float(self.config.get("threshold", lr["threshold"]))

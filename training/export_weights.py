@@ -1,4 +1,8 @@
-"""Convert the trained MVP model into the files toben downloads.
+"""Optional: toben downloads encoder_fp16.pt straight from Hugging Face and ships
+tier_lr.json in the package (src/toben/tier_lr.json). Use this script when the model is
+retrained: it writes a new tier_lr.json (copy it into src/toben/) and a safetensors copy.
+
+Convert the trained MVP model into the files toben downloads.
 
 Input: a models/app folder from the training repo (config.json, tokenizer files,
 encoder_fp16.pt, tier_lr.joblib). Output: a folder with safetensors + JSON only, so a
@@ -38,7 +42,9 @@ def main(src: str, out: str) -> None:
 
     lr = joblib.load(src / "tier_lr.joblib")
     (out / "tier_lr.json").write_text(
-        json.dumps({"coef": lr.coef_.tolist(), "theta": lr.theta_.tolist(), "threshold": THRESHOLD}),
+        json.dumps(
+            {"coef": lr.coef_.tolist(), "theta": lr.theta_.tolist(), "threshold": THRESHOLD}
+        ),
         encoding="utf-8",
     )
 

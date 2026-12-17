@@ -68,7 +68,7 @@ On the validation set: tier accuracy 0.776, under-routing 11.7 %, over-routing 1
 ## Privacy
 
 - Routing runs locally. toben sends nothing anywhere.
-- The only network call is the one-time model download from the Hugging Face Hub, checked against a SHA-256 manifest.
+- The only network call is the one-time model download (~285 MB) from [Davi876598/token-manager-router-model](https://huggingface.co/Davi876598/token-manager-router-model), pinned to one commit and checked against SHA-256 hashes in the code. The tier step's numbers ship in the package, so nothing downloaded is unpickled; the encoder loads with PyTorch's `weights_only` loader.
 
 ## Development
 

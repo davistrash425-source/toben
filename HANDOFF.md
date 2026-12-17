@@ -46,9 +46,9 @@ Package and ship toben v1: a Claude Code mod that shows a card above the prompt 
 - Known limit: in a new desktop session the card only appears after the first message (the app starts Claude Code on first send). Offered to persist Auto across sessions ($.store) so the first message is routed; David said leave it.
 
 ## In progress
-- v1 works on David's machine (card above the message box: Route, Auto, Details). First commit done 2026-12-17.
-- Next (each needs David's OK, they publish): upload `dist/weights/` to a Hugging Face model repo (default `Davi876598/toben` in `weights.py`) and pin `REVISION` to its commit sha; create the GitHub repo (private first?); publish to PyPI. Before going public: remove local paths from this file.
-- The dev-mods copy (`C:\Users\david\.claude\dev-mods\...\toben`) was only for the first session; `mod/` here is the source of truth.
+- v1 works on David's machine. Model now comes from David's existing HF repo `Davi876598/token-manager-router-model`, pinned to commit `42563c7c97d4...` with SHA-256s in `src/toben/weights.py` (verified: fresh download routes the same as the MVP; 15 tests pass). `tier_lr.json` ships in the package (the HF `tier_lr.joblib` is a pickle, never loaded). Model folder is now `~/.toben/models/42563c7c97d4`; the old `~/.toben/models/main` (safetensors copy) is unused and can be deleted.
+- Next (each needs David's OK, they publish): create the GitHub repo (private first?); publish to PyPI. Before going public: remove local paths from this file.
+- When the model is retrained: push to HF, then update REVISION + SHA256 in weights.py and copy the new tier_lr.json (training/export_weights.py makes it) into src/toben/.
 
 ## Decisions / gotchas
 - Weights: HF Hub, pinned revision + manifest SHA-256. Safetensors + JSON so the user's machine never unpickles downloaded files. mord/sklearn not needed at runtime (ordinal LR reimplemented in numpy, `tier_probs`).
