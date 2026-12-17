@@ -14,6 +14,7 @@ jobs:
     environment: pypi
     permissions:
       id-token: write
+      contents: read  # checkout, needed while the repo is private
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
