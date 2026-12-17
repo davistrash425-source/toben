@@ -46,10 +46,10 @@ Package and ship toben v1: a Claude Code mod that shows a card above the prompt 
 - Known limit: in a new desktop session the card only appears after the first message (the app starts Claude Code on first send). Offered to persist Auto across sessions ($.store) so the first message is routed; David said leave it.
 
 ## In progress
-- v1 works on David's machine. Model now comes from David's existing HF repo `Davi876598/token-manager-router-model`, pinned to commit `42563c7c97d4...` with SHA-256s in `src/toben/weights.py` (verified: fresh download routes the same as the MVP; 15 tests pass). `tier_lr.json` ships in the package (the HF `tier_lr.joblib` is a pickle, never loaded). Model folder is now `~/.toben/models/42563c7c97d4`; the old `~/.toben/models/main` (safetensors copy) is unused and can be deleted.
-- GitHub: private repo https://github.com/davistrash425-source/toben (created 2026-12-17, main pushed, CI green).
-- Next (needs David's OK, it publishes): PyPI; making the repo public. Before going public: remove local paths from this file.
-- When the model is retrained: push to HF, then update REVISION + SHA256 in weights.py and copy the new tier_lr.json (training/export_weights.py makes it) into src/toben/.
+- 2026-12-17: history published. `history/` holds v1.1-v2.1 (code snapshots from the capstone repo, VERSION.md each, README road, DATA.md, data/labels.jsonl = 2,456 non-private rows, docs/). Commits are one per version with git tags v1.1..v2.1 (pushed). GitHub releases v1.1-v1.7 exist (joblib attached). HF `Davi876598/token-manager-router-model`: folders v1.1/..v1.7/ + model card (commit 2f25a32), tags v1.1-v1.7 (that commit) and v2.1 (42563c7, what toben pins). Package + mod version 2.1.0.
+- NEXT: PyPI. `.github/workflows/publish.yml` publishes on a non-v1 GitHub release via trusted publishing (environment `pypi`). Waiting for David to log in at pypi.org; then add a pending publisher: project `toben`, owner `davistrash425-source`, repo `toben`, workflow `publish.yml`, environment `pypi`. Then `gh release create v2.1 --latest` (triggers publish), check https://pypi.org/project/toben/.
+- After that: David reviews the private repo, then make it public on his yes (`gh repo edit --visibility public --accept-visibility-change-consequences`). Until public, the GitHub marketplace install line in README won't work for others.
+- Never publish: capstone data/raw (David's real messages), share/, the third-party PDFs.
 
 ## Decisions / gotchas
 - Weights: HF Hub, pinned revision + manifest SHA-256. Safetensors + JSON so the user's machine never unpickles downloaded files. mord/sklearn not needed at runtime (ordinal LR reimplemented in numpy, `tier_probs`).
