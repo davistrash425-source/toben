@@ -6,6 +6,7 @@ Pages share one header and footer, written here once. The look comes from the
 "Token Manager waitlist page" design (Site B); the copy follows the README.
 """
 
+import html
 import shutil
 from pathlib import Path
 
@@ -137,11 +138,34 @@ def page(active: str, title: str, desc: str, body: str) -> str:
 
 
 def term(lines: str, copy: str | None = None) -> str:
-    attr = f' data-copy="{copy}"' if copy else ""
+    attr = f' data-copy="{html.escape(copy)}"' if copy else ""
     return f'<pre class="terminal"{attr}>{lines}</pre>'
 
 
 INSTALL_ROUTER = "pipx install toben\ntoben download"
+
+
+SETUP_PROMPT = """Set up toben for me: the local router that picks the cheapest Claude model for each prompt (https://toben.dev, source: https://github.com/davistrash425-source/toben). Do each step, check it worked, and tell me what you did.
+
+1. Check that Python 3.11 or newer is installed. If it isn't, stop and tell me how to install it for my system.
+2. Install the router as a tool, so the `toben` command is on my PATH: use pipx if I have it, else `uv tool install toben`, else `pip install toben`. If this computer has no NVIDIA GPU, make sure toben's environment gets the CPU-only PyTorch build (index https://download.pytorch.org/whl/cpu), which is much smaller.
+3. Run `toben download` to fetch the model (about 285 MB, once).
+4. Test it: `toben route "fix the typo in README.md"` should answer with tier 1.
+5. Add the card to Claude Code: `claude plugin marketplace add davistrash425-source/toben`, then `claude plugin install toben@toben`.
+6. Find the full path of the `toben` command (`which toben`, or `where toben` on Windows). If Claude Code might not see it on its PATH, save it as the plugin's command option: `echo '{"command": "<full path>"}' | claude plugin configure toben@toben --values-stdin`.
+7. Tell me to restart Claude Code, then type a prompt and press Route on the toben card (or switch on Auto). Optional: tier models live in ~/.toben/toben.toml."""
+
+
+def setup_prompt_section(heading_tag: str = "h2") -> str:
+    return f"""<section class="wrap ask" id="ask-claude" aria-labelledby="ask-h">
+  <div class="ask-copy">
+    <span class="kicker">The fastest way</span>
+    <{heading_tag} id="ask-h">Let Claude set it up</{heading_tag}>
+    <p>Paste this prompt into Claude Code. It installs the router, downloads the model, tests it and adds the card, checking each step as it goes.</p>
+    <p class="small">Claude asks before running each command, so you see everything it does.</p>
+  </div>
+  <div class="ask-prompt">{term(html.escape(SETUP_PROMPT), SETUP_PROMPT)}</div>
+</section>"""
 INSTALL_CARD = "/plugin install toben --marketplace davistrash425-source/toben"
 BAND_ROUTER = term(
     "pipx install toben\ntoben download   <span class='c'># the model, ~285 MB, once</span>",
@@ -193,7 +217,7 @@ HOME = f"""
       {BAND_ROUTER}
       <span class="label">2 · The card, in Claude Code</span>
       {term(INSTALL_CARD, INSTALL_CARD)}
-      <span class="note">Free and open source under the MIT License.</span>
+      <span class="note">Rather not type it yourself? <a href="/get-started#ask-claude">Give Claude the setup prompt →</a></span>
     </div>
   </div>
 </section>
@@ -227,6 +251,7 @@ DOCS = f"""
   <article>
     <section id="install">
       <h1>Install</h1>
+      <p class="notice">Want Claude to do this for you? Copy the <a href="/get-started#ask-claude">setup prompt</a>.</p>
       <p>toben has two parts: the router, a Python package, and the card, a Claude Code plugin. The router needs Python 3.11 or newer. Install it as a tool so the <code>toben</code> command is on your PATH, where Claude Code can find it:</p>
       {DOCS_ROUTER}
       <p>toben needs PyTorch. On a computer without an NVIDIA GPU, the CPU-only build is much smaller. Install it first:</p>
@@ -423,11 +448,14 @@ ABOUT = """
 GET_STARTED = f"""
 <section class="wrap page-hero">
   <h1 class="h-display">Get started</h1>
-  <p class="lede">Three steps, about two minutes. Pick where you use Claude Code.</p>
+  <p class="lede">Hand it to Claude, or do it yourself in three steps. About two minutes either way.</p>
   <div class="banner"><span>toben 2.1 is out on PyPI. Free and MIT-licensed.</span><a href="{PYPI}">View on PyPI →</a></div>
 </section>
 
+{setup_prompt_section()}
+
 <section class="wrap steps-wrap">
+  <h2 class="steps-title">Or do it yourself</h2>
   <div class="seg" role="tablist" aria-label="Where you use Claude Code">
     <button type="button" role="tab" id="tab-term" aria-controls="panel-term" aria-selected="true">Terminal</button>
     <button type="button" role="tab" id="tab-desk" aria-controls="panel-desk" aria-selected="false">Desktop app</button>
