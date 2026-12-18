@@ -22,11 +22,11 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
   writes `site/public/` (gitignored; Vercel runs the build). Look from the claude.ai design
   artifact "Token Manager waitlist page" (Site B); copy follows the README, not the design's
   pre-launch waitlist text (no waitlist, login or Codex/OpenCode: none of those exist).
-- Tests: 15 pytest (slow ones compare with the MVP), 2 mod tests, ruff clean, CI green.
+- Tests: 15 pytest (slow ones compare with the MVP), 3 mod tests, ruff clean, CI green.
 
 ## In progress
-- toben.dev is live (production deployed from branch `claude/upbeat-meitner-ylxeei`). Vercel
-  builds production from `main`, so merge this branch for later site edits to go live on push.
+- Nothing. toben.dev is live; `site/` was merged into `main` (PR #2), and Vercel builds
+  production from `main`, so site edits go live on push.
 
 ## Decisions / gotchas
 - Release: bump version in `pyproject.toml`, `src/toben/__init__.py`,
@@ -34,8 +34,12 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
   history and never publish.
 - New model: push it to Hugging Face, then update `REVISION` and `SHA256` in `weights.py`, and
   copy the new `tier_lr.json` (from `training/export_weights.py`) into `src/toben/`.
-- The desktop app's model picker can't be extended; the card is the interface there. In a new
-  desktop session the card appears after the first message.
+- The desktop app's model picker can't be extended; the card is the interface there.
+- Fixed 2026-12-17: the card was missing in a new session until the first message, because
+  `$.session.model()` can fail before the first turn and that skipped the whole `AbovePrompt`
+  hook. `isTobenModel` now treats a failure as "not toben"; a mod test covers it. The mod alone
+  went to 2.1.1 (`mod/.claude-plugin/plugin.json`) so installs are offered the fix; the Python
+  package stays 2.1.0.
 - Mod validator rule: `$` may only be passed to top-level functions in `register.tsx`.
 - Install torch from the CPU index when developing on a machine without CUDA.
 - Never publish the capstone repo's private data: `data/raw/` (David's real messages),

@@ -134,8 +134,14 @@ async function ask($: any, text: string): Promise<Reply> {
   return reply
 }
 
+// In a new session, before its first turn, the model may not be known yet and
+// `$.session.model()` can fail: that must never keep the card from drawing.
 async function isTobenModel($: any) {
-  return String(await $.session.model()).toLowerCase() === PICKER_NAME
+  try {
+    return String(await $.session.model()).toLowerCase() === PICKER_NAME
+  } catch {
+    return false
+  }
 }
 
 // toben routes when the chip is on, or when "toben" is the session's model.

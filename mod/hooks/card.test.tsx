@@ -77,3 +77,14 @@ test('after a route, Details expands the card with tier chances and scores', asy
   expect(await ui.find({ type: 'Text', text: /^tier 1$/ })).toBeUndefined()
   await ui.unmount()
 })
+
+test('a new session draws the card before its first message', async ($, on) => {
+  // Before the first turn the session's model may not be known yet.
+  on('session.model', () => {
+    throw new Error('no model before the first turn')
+  })
+  const ui = await $.ui.mount({ ...ABOVE, requestId: 'above-new', surface: 'desktop' })
+  expect(await ui.find({ type: 'Button', label: 'Route' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /then Route/ })).toBeDefined()
+  await ui.unmount()
+})
